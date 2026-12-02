@@ -12,15 +12,21 @@ const mime = new Map([
   [".png", "image/png"],
   [".css", "text/css"],
   [".js", "text/javascript"],
-])
+]);
+
+function set_mime(fileUrl, res) {
+  const ext = path.extname(fileUrl.pathname);
+  const contentType = mime.get(ext) ?? "application/octet-stream";
+
+  res.statusCode = 200;
+  res.setHeader("Content-Type", contentType);
+}
 
 const server = createServer((req, res) => {
   const url = req.url;
 
   if (url === "/about") {
     const url_path = new URL("../public/about.html", import.meta.url);
-    const pth = url_path.pathname;
-    const ext = path.extname(pth);
     fs.readFile(url_path, "utf-8", (err, data) => {
       if (err) {
         console.error(err);
@@ -30,9 +36,7 @@ const server = createServer((req, res) => {
         return;
       }
 
-      console.log(data);
-      res.statusCode = 200;
-      res.setHeader("Content-Type", mime.get(ext.toLowerCase()) ?? "application/octet-stream");
+      set_mime(url_path, res);
       res.end(data);
     });
     return;
@@ -40,8 +44,6 @@ const server = createServer((req, res) => {
 
   if (url === "/about.jpg") {
     const url_path = new URL("../public/about.jpg", import.meta.url);
-    const pth = url_path.pathname;
-    const ext = path.extname(pth);
     fs.readFile(url_path, (err, data) => {
       if (err) {
         console.error(err);
@@ -51,9 +53,7 @@ const server = createServer((req, res) => {
         return;
       }
 
-      console.log(data);
-      res.statusCode = 200;
-      res.setHeader("Content-Type", mime.get(ext.toLowerCase()) ?? "application/octet-stream");
+      set_mime(url_path, res);
       res.end(data);
     });
     return;
