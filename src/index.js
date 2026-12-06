@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import fs from "node:fs";
+import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,7 +25,7 @@ function set_mime(fileUrl, res) {
   res.setHeader("Content-Type", contentType);
 }
 
-const server = createServer((req, res) => {
+const server = createServer(async (req, res) => {
   let url = req.url;
   if (url === "/") {
     url = "about.html";
@@ -44,24 +44,21 @@ const server = createServer((req, res) => {
     return;
   }
 
-  fs.readFile(path_url, (err, data) => {
-    if (err) {
-      if (err.code === 'ENOENT') {
-        res.statusCode = 404;
-        res.setHeader("Content-Type", "text/html");
-        res.end("<h1> 404 Not Found </h1>");
-        return;
-      } else {
-        res.statusCode = 500;
-        res.setHeader("Content-Type", "text/plain");
-        res.end("Error");
-        return;
-      }
-    }
-
+  try {
+    const data = await fs.readFile(path_url);
     set_mime(url_path, res);
     res.end(data);
-  })
+  } catch (err) {
+    if (err.code === "ENOENT") {
+      res.statusCode = 404;
+      res.setHeader("Content-Type", "text/html");
+      res.end("<h1> 404 Not Found </h1>");
+    } else {
+      res.statusCode = 500;
+      res.setHeader("Content-Type", "text/plain");
+      res.end("Error");
+    }
+  }
 });
 
 server.listen(port, hostname, () => {
