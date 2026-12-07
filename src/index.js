@@ -53,10 +53,12 @@ const server = createServer(async (req, res) => {
       res.statusCode = 404;
       res.setHeader("Content-Type", "text/html");
       res.end("<h1> 404 Not Found </h1>");
+      console.log(`/${url} not found`)
     } else {
       res.statusCode = 500;
       res.setHeader("Content-Type", "text/plain");
       res.end("Error");
+      console.log("Internal server error");
     }
   }
 });
