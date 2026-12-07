@@ -53,7 +53,12 @@ const server = createServer(async (req, res) => {
       res.statusCode = 404;
       res.setHeader("Content-Type", "text/html");
       res.end("<h1> 404 Not Found </h1>");
-      console.log(`/${url} not found`)
+      console.log(`/${url} not found`);
+    } else if (err.code === "EISDIR") {
+      res.statusCode = 404;
+      res.setHeader("Content-Type", "text/html");
+      res.end("<h1> 404 Not Found </h1>");
+      console.log(`/${url} not found EISDIR`);
     } else {
       res.statusCode = 500;
       res.setHeader("Content-Type", "text/plain");
