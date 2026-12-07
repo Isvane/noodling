@@ -26,6 +26,14 @@ function set_mime(fileUrl, res) {
 }
 
 const server = createServer(async (req, res) => {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    res.statusCode = 405;
+    res.setHeader("Allow", "GET, HEAD");
+    res.setHeader("Content-Type", "text/plain")
+    res.end("Not Allowed");
+    return;
+  }
+
   let url = req.url;
   if (url === "/") {
     url = "about.html";
