@@ -41,9 +41,18 @@ const server = createServer(async (req, res) => {
     url = url.slice(1);
   }
 
-  const url_path = new URL(url, public_folder);
+  let url_path;
+  let path_url;
 
-  const path_url = fileURLToPath(url_path);
+  try {
+    url_path = new URL(url, public_folder);
+    path_url = fileURLToPath(url_path);
+  } catch {
+    res.statusCode = 400;
+    res.setHeader("Content-Type", "text/plain");
+    res.end("Bad Request");
+    return;
+  }
 
   if (!path_url.startsWith(path_public)) {
     res.statusCode = 403;
