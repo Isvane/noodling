@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import fs from "node:fs/promises";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -58,27 +58,47 @@ const server = createServer(async (req, res) => {
   }
 
   try {
-    const data = await fs.readFile(path_url);
-    set_mime(url_path, res);
-    res.end(data);
+    const stats = await fs.promises.stat(path_url);
+    if (stats.isDirectory()) {
+      res.statusCode = 404;
+      res.setHeader("Content-Type", "text/html");
+      res.end("<h1> Not Found </h1>");
+      return;
+    }
   } catch (err) {
-    if (err.code === "ENOENT") {
+    if (err.code == 'ENOENT') {
       res.statusCode = 404;
       res.setHeader("Content-Type", "text/html");
       res.end("<h1> 404 Not Found </h1>");
-      console.log(`/${req.url} not found`);
-    } else if (err.code === "EISDIR") {
-      res.statusCode = 404;
-      res.setHeader("Content-Type", "text/html");
-      res.end("<h1> 404 Not Found </h1>");
-      console.log(`/${req.url} not found EISDIR`);
+      return;
     } else {
       res.statusCode = 500;
       res.setHeader("Content-Type", "text/plain");
       res.end("Error");
-      console.log("Internal server error");
+      return;
     }
   }
+
+  const fileStream = fs.createReadStream(path_url);
+
+  fileStream.on('open', () => {
+    set_mime(url_path, res);
+    fileStream.pipe(res);
+  })
+
+  fileStream.on('error', (err) => {
+    if (!res.headersSent) {
+      res.statusCode = 500;
+      res.setHeader("Content-Type", "text/plain");
+      res.end("Error");
+      console.log(err);
+      return;
+    } else {
+      res.destroy();
+    }
+  })
+
+  res.on('close', () => { fileStream.destroy(); })
 });
 
 server.listen(port, hostname, () => {
