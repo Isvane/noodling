@@ -34,18 +34,14 @@ const server = createServer(async (req, res) => {
     return;
   }
 
-  let url = req.url;
-  if (url === "/") {
-    url = "about.html";
-  } else {
-    url = url.slice(1);
-  }
-
   let url_path;
   let path_url;
 
   try {
-    url_path = new URL(url, public_folder);
+    const { pathname } = new URL(req.url, "https://localhost");
+    const relative_path = pathname === "/" ? "about.html" : pathname.slice(1);
+
+    url_path = new URL(relative_path, public_folder);
     path_url = fileURLToPath(url_path);
   } catch {
     res.statusCode = 400;
@@ -70,12 +66,12 @@ const server = createServer(async (req, res) => {
       res.statusCode = 404;
       res.setHeader("Content-Type", "text/html");
       res.end("<h1> 404 Not Found </h1>");
-      console.log(`/${url} not found`);
+      console.log(`/${req.url} not found`);
     } else if (err.code === "EISDIR") {
       res.statusCode = 404;
       res.setHeader("Content-Type", "text/html");
       res.end("<h1> 404 Not Found </h1>");
-      console.log(`/${url} not found EISDIR`);
+      console.log(`/${req.url} not found EISDIR`);
     } else {
       res.statusCode = 500;
       res.setHeader("Content-Type", "text/plain");
