@@ -3,8 +3,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const hostname = "127.0.0.1";
-const port = 3000;
+try {
+  process.loadEnvFile(new URL("../.env", import.meta.url));
+} catch (err) {
+  if (err.code !== "ENOENT") throw err;
+}
+
+const hostname = process.env.HOST || "127.0.0.1";
+const port = Number(process.env.PORT) || 3000;
+
 const public_folder = new URL("../public/", import.meta.url);
 const path_public = fileURLToPath(public_folder);
 
