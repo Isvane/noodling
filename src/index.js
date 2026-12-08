@@ -29,7 +29,7 @@ const server = createServer(async (req, res) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.statusCode = 405;
     res.setHeader("Allow", "GET, HEAD");
-    res.setHeader("Content-Type", "text/plain")
+    res.setHeader("Content-Type", "text/plain");
     res.end("Not Allowed");
     return;
   }
@@ -66,7 +66,7 @@ const server = createServer(async (req, res) => {
       return;
     }
   } catch (err) {
-    if (err.code == 'ENOENT') {
+    if (err.code == "ENOENT") {
       res.statusCode = 404;
       res.setHeader("Content-Type", "text/html");
       res.end("<h1> 404 Not Found </h1>");
@@ -81,12 +81,12 @@ const server = createServer(async (req, res) => {
 
   const fileStream = fs.createReadStream(path_url);
 
-  fileStream.on('open', () => {
+  fileStream.on("open", () => {
     set_mime(url_path, res);
     fileStream.pipe(res);
-  })
+  });
 
-  fileStream.on('error', (err) => {
+  fileStream.on("error", (err) => {
     if (!res.headersSent) {
       res.statusCode = 500;
       res.setHeader("Content-Type", "text/plain");
@@ -96,9 +96,11 @@ const server = createServer(async (req, res) => {
     } else {
       res.destroy();
     }
-  })
+  });
 
-  res.on('close', () => { fileStream.destroy(); })
+  res.on("close", () => {
+    fileStream.destroy();
+  });
 });
 
 server.listen(port, hostname, () => {
